@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pixie Brew Café</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%98%95%3C/text%3E%3C/svg%3E">
+<meta name="description" content="A cozy Christmas café game. Brew festive drinks for pixie customers, unlock a bakery and meet Santa. Made by Sanskriti.">
+<meta property="og:title" content="Pixie Brew Café">
+<meta property="og:description" content="Brew festive drinks for pixie customers, unlock a bakery and meet Santa. A holiday game by Sanskriti.">
+<meta property="og:type" content="website">
+<meta name="claude:search" content="A cozy Christmas coffee shop game in the spirit of Purble Place. Pixie customers order festive drinks and you brew them by stacking espresso, milk, foam and toppings. Falling snow, fireplace, rain and music-box ambience you can toggle. Pastel pink, mint and gold look.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#2b1b3d;--bg2:#5a2a4f;--card:#fff4ea;--ink:#4a2c2a;--pink:#ff8fb1;--mint:#8fd9b6;--gold:#f6c453;--red:#d9454f;--shadow:rgba(20,5,30,.35);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);background:#16204f;min-height:100vh;overflow-x:hidden}
+canvas#snow{position:fixed;inset:0;pointer-events:none;z-index:5}
+main{max-width:920px;margin:0 auto;padding:18px 14px 40px;position:relative;z-index:2}
+header{text-align:center;color:#fff;padding:8px 0 14px}
+h1{font-family:Pacifico,cursive;font-weight:400;font-size:clamp(2rem,6vw,3.2rem);margin:0;color:var(--gold);text-shadow:0 3px 0 #8a3a5a}
+header p{margin:4px 0 0;opacity:.9}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.chip{background:#ffffff22;color:#fff;border:2px solid #ffffff55;border-radius:99px;padding:7px 14px;font:inherit;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--mint);color:#1d4a37;border-color:#fff}
+.chip:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.stats{display:flex;justify-content:center;gap:18px;color:#fff;font-size:1.1rem;margin-bottom:10px}
+.shop{background:var(--card);border-radius:28px;border:6px solid #fff;box-shadow:0 14px 0 #b8566f,0 24px 40px var(--shadow);overflow:hidden}
+.awning{height:34px;background:repeating-linear-gradient(90deg,var(--red) 0 36px,#fff 36px 72px);border-bottom:5px solid #b8566f}
+.counter{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px}
+@media(max-width:680px){.counter{grid-template-columns:1fr}}
+.cust{background:#ffe3ee;border-radius:20px;padding:14px;text-align:center;min-height:210px;position:relative}
+.pix{font-size:4.2rem;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.pix{animation:none}}
+.bubble{background:#fff;border-radius:16px;padding:10px 12px;margin-top:6px;font-size:1rem;line-height:1.35}
+.bubble b{font-size:1.1rem}
+.pat{height:10px;background:#0001;border-radius:9px;margin-top:10px;overflow:hidden}
+.pat i{display:block;height:100%;background:var(--mint);width:100%;transition:width .25s linear,background .3s}
+.station{background:#fff;border-radius:20px;padding:14px;text-align:center}
+.cupwrap{display:flex;justify-content:center;margin:2px 0 10px}
+.cup{width:110px;height:130px;border:5px solid #b8566f;border-top:none;border-radius:0 0 46px 46px;background:#fffaf5;display:flex;flex-direction:column-reverse;overflow:hidden;position:relative}
+.cup div{height:20px;flex:none;animation:pour .3s ease-out}
+@keyframes pour{from{height:0}}
+.cup::after{content:"";position:absolute;right:-30px;top:20px;width:26px;height:50px;border:5px solid #b8566f;border-left:none;border-radius:0 30px 30px 0}
+.cupwrap{position:relative;left:-12px}
+.ings{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:420px){.ings{grid-template-columns:repeat(2,1fr)}}
+button.ing{background:var(--card);border:3px solid var(--pink);border-radius:14px;padding:8px 2px;font:inherit;font-size:.85rem;cursor:pointer;color:var(--ink);transition:transform .1s}
+button.ing:active{transform:scale(.93)}
+button.ing span{display:block;font-size:1.5rem}
+.acts{display:flex;gap:10px;margin-top:12px}
+.acts button{flex:1;border:none;border-radius:14px;padding:12px;font:inherit;font-weight:600;cursor:pointer;color:#fff}
+#serve{background:#3fae7c}#bin{background:#9a7b86}
+.msg{min-height:1.5em;margin-top:8px;font-weight:600}
+.book{padding:6px 16px 18px}
+.book h2{font-family:Pacifico,cursive;font-weight:400;color:#b8566f;margin:6px 0 10px}
+.recipes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.rec{background:#fff;border:3px dashed var(--gold);border-radius:16px;padding:10px 12px}
+.rec b{display:block;margin-bottom:4px}
+footer{color:#fff;text-align:center;opacity:.85;margin-top:22px;font-size:.9rem}
+.lights{display:flex;justify-content:space-around;height:18px;margin:0 20px -6px;position:relative;z-index:3}
+.lights i{width:12px;height:16px;border-radius:50% 50% 55% 55%;animation:tw 1.8s infinite}
+.lights i:nth-child(4n+1){background:var(--red)}.lights i:nth-child(4n+2){background:var(--gold);animation-delay:.4s}.lights i:nth-child(4n+3){background:var(--mint);animation-delay:.8s}.lights i:nth-child(4n){background:var(--pink);animation-delay:1.2s}
+@keyframes tw{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.lights i{animation:none}}
+.scene{position:fixed;inset:0;z-index:0;width:100%;height:100%}
+.star{animation:tw 2.4s infinite}
+.win{position:fixed;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 0 12px #6b3f2a,inset 0 0 0 18px #8a5436,inset 0 0 140px 30px rgba(35,8,20,.6);background:radial-gradient(circle at 0 0,#fff8 0,#fff0 14%),radial-gradient(circle at 100% 0,#fff8 0,#fff0 14%)}
+.win::before,.win::after{content:"";position:absolute;top:0;bottom:0;width:14px;background:#6b3f2a}
+.win::before{left:26%}.win::after{right:26%}
+.sill{position:fixed;left:0;right:0;bottom:0;height:30px;background:linear-gradient(#a0643f,#6b3f2a);z-index:1;pointer-events:none;display:flex;justify-content:space-around;font-size:1.6rem;line-height:1}
+.sill span{margin-top:-26px}
+.can{animation:fl 1.2s infinite alternate}
+@keyframes fl{to{transform:scale(1.15) rotate(3deg);filter:brightness(1.4)}}
+body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 110%,rgba(255,150,60,.6),transparent 60%);opacity:0;transition:opacity 1s}
+body.fire::after{opacity:1;animation:glow 2.2s ease-in-out infinite}
+@keyframes glow{50%{opacity:.6}}
+footer{background:#0006;border-radius:12px;padding:8px 12px}
+.cupwrap{padding-top:44px}
+.stream{position:absolute;left:calc(50% - 3px);top:0;width:6px;height:0;border-radius:4px;z-index:2;transition:height .2s}
+.stream.on{height:44px;background:var(--sc)}
+.steam{position:absolute;top:4px;left:calc(50% - 30px);width:60px;display:flex;justify-content:space-between;opacity:0;transition:opacity .6s}
+.hot .steam{opacity:1}
+.steam i{width:8px;height:30px;border-radius:8px;background:#b8566f55;animation:rise 2.2s infinite ease-in}
+.steam i:nth-child(2){animation-delay:.6s}.steam i:nth-child(3){animation-delay:1.2s}
+@keyframes rise{from{transform:translateY(20px) scaleX(1);opacity:0}30%{opacity:.9}to{transform:translateY(-14px) scaleX(2);opacity:0}}
+.fly,.fl{position:fixed;z-index:30;pointer-events:none;font-size:1.4rem;animation:fly 1s ease-out forwards}
+@keyframes fly{from{transform:translate(0,0) scale(.5);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(var(--r));opacity:0}}
+.fl{font-weight:600;color:#fff;text-shadow:0 2px 0 #b8566f;font-size:1.3rem;animation:up 1.2s ease-out forwards}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+.pix{cursor:pointer;display:inline-block;user-select:none}
+.pix.enter{animation:enter .8s cubic-bezier(.2,1.4,.4,1)}
+@keyframes enter{from{transform:translateX(-120px) scale(.4) rotate(-20deg);opacity:0}}
+.pix.jump{animation:jump .9s ease-out}
+@keyframes jump{30%{transform:translateY(-40px) rotate(10deg) scale(1.2)}60%{transform:translateY(0) rotate(-8deg)}}
+.pix.shake{animation:shk .5s}
+@keyframes shk{25%{transform:translateX(-10px) rotate(-8deg)}75%{transform:translateX(10px) rotate(8deg)}}
+.pix.leave{animation:lv 1.2s ease-in forwards}
+@keyframes lv{to{transform:translate(160px,-120px) scale(.2) rotate(40deg);opacity:0}}
+.pix.worried{animation:wor .35s infinite alternate}
+@keyframes wor{to{transform:translateX(3px) rotate(3deg)}}
+.cup.wob{animation:wb .5s}
+@keyframes wb{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+button.ing:hover{transform:translateY(-3px) rotate(-2deg);border-color:var(--gold)}
+button.ing:disabled{opacity:.5;cursor:wait}
+.acts button:hover{filter:brightness(1.1);transform:translateY(-2px)}
+.acts button:active{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){.pix,.steam i,.can,.star,body.fire::after{animation:none!important}}
+button.ing{background:linear-gradient(180deg,#fff 0,var(--c,#ffd1dc) 100%);border:3px solid #fff;border-radius:20px;box-shadow:0 5px 0 rgba(184,86,111,.45),0 8px 14px rgba(184,86,111,.25),inset 0 2px 0 #fff;padding:8px 2px 7px;font-weight:600;color:#7a3a52;transition:transform .15s cubic-bezier(.3,1.6,.5,1),box-shadow .15s}
+button.ing span{filter:drop-shadow(0 2px 0 #fff8);transition:transform .2s}
+button.ing:hover{transform:translateY(-4px) rotate(-2deg);box-shadow:0 9px 0 rgba(184,86,111,.45),0 14px 18px rgba(184,86,111,.25),inset 0 2px 0 #fff;border-color:#fff}
+button.ing:hover span{transform:scale(1.25) rotate(8deg)}
+button.ing:active{transform:translateY(3px) scale(.96);box-shadow:0 1px 0 rgba(184,86,111,.45),inset 0 2px 0 #fff}
+button.ing:disabled:hover{transform:none}
+.ings{gap:10px}
+.acts button{border-radius:99px;border:3px solid #fff;font-size:1.05rem;padding:13px;box-shadow:0 5px 0 rgba(0,0,0,.18);text-shadow:0 1px 0 #0003;transition:transform .15s cubic-bezier(.3,1.6,.5,1)}
+#serve{background:linear-gradient(180deg,#7be0b0,#3fae7c)}#bin{background:linear-gradient(180deg,#d9b9c6,#a07f8c)}
+.acts button:hover{transform:translateY(-3px) scale(1.03);filter:none}
+.acts button:active{transform:translateY(3px) scale(.97);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.chip{border:3px solid #fff;background:linear-gradient(180deg,#ffffff44,#ffffff1a);box-shadow:0 4px 0 #0003;font-weight:600;transition:transform .15s cubic-bezier(.3,1.6,.5,1)}
+.chip:hover{transform:translateY(-3px) rotate(-2deg)}.chip:active{transform:translateY(2px)}
+.chip[aria-pressed=true]{background:linear-gradient(180deg,#b9f3d6,#8fd9b6);box-shadow:0 4px 0 #3f9a76,0 0 14px #b9f3d6aa}
+.cute{border:3px solid #fff;border-radius:99px;background:linear-gradient(180deg,#ffb3cc,#ff7fa6);color:#fff;font:inherit;font-weight:600;padding:12px 28px;box-shadow:0 5px 0 #c9507a;cursor:pointer;text-shadow:0 1px 0 #0003;transition:transform .15s cubic-bezier(.3,1.6,.5,1)}
+.cute:hover{transform:translateY(-3px) scale(1.04)}.cute:active{transform:translateY(3px)}
+.cute.mini{font-size:.7rem;padding:4px 12px;margin-left:8px;vertical-align:middle;box-shadow:0 3px 0 #c9507a}
+.lvl{max-width:420px;margin:0 auto 12px;color:#fff;font-weight:600}
+.lvtop{display:flex;justify-content:space-between;margin-bottom:4px}
+.prog{height:14px;background:#0004;border-radius:99px;border:2px solid #fff;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,#ff8fb1 0 10px,#fff 10px 20px);transition:width .6s cubic-bezier(.3,1.4,.5,1)}
+.ov{position:fixed;inset:0;z-index:40;background:#1b0d2acc;display:grid;place-items:center;padding:20px}
+.ov[hidden]{display:none}
+.ov .card{background:var(--card);border:6px solid #fff;border-radius:28px;padding:26px;max-width:380px;text-align:center;box-shadow:0 10px 0 #b8566f;animation:enter .7s cubic-bezier(.2,1.4,.4,1)}
+.ov h2{font-family:Pacifico,cursive;font-weight:400;color:#b8566f;margin:0 0 8px}
+.ov p{margin:0 0 16px;line-height:1.4}
+.recipes{transition:filter .3s}.book.secret .recipes{filter:blur(9px)}.book.secret.peek .recipes{filter:none}.book:not(.secret) #peek{display:none}
+.scene{transition:filter 2s}
+body[data-lv="1"] .scene{filter:hue-rotate(-20deg)}body[data-lv="2"] .scene{filter:hue-rotate(-45deg) saturate(1.2)}body[data-lv="3"] .scene{filter:hue-rotate(25deg) saturate(1.2)}body[data-lv="4"] .scene{filter:hue-rotate(95deg) saturate(1.3)}
+.bakery{margin:0 16px 14px;background:#fff7ec;border:3px dashed var(--pink);border-radius:20px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.bakery h2{font-family:Pacifico,cursive;font-weight:400;color:#b8566f;margin:0;font-size:1.3rem;flex:1 0 100%}
+.bakery:not(.open) .oven,.bakery:not(.open) .plate{display:none}
+.oven{display:flex;align-items:center;gap:10px;flex:1 1 150px}
+.ovenwin{width:64px;height:56px;border-radius:14px;background:#3a2330;border:4px solid #b8566f;display:grid;place-items:center;font-size:1.7rem;flex:none}
+.ovenwin.baking{animation:glow2 .8s infinite alternate;box-shadow:0 0 16px #ff9a3c}
+@keyframes glow2{to{background:#7a3a1e;transform:scale(1.04)}}
+.oven .pat{flex:1;margin-top:0}.oven .pat i{background:var(--gold);width:0}
+.bks{display:flex;gap:8px;flex-wrap:wrap;flex:2 1 220px}
+button.ing.bk{min-width:92px;font-size:.78rem;padding:8px 6px}
+.plate{display:flex;align-items:center;gap:6px;background:#fff;border:3px solid var(--gold);border-radius:99px;padding:6px 8px 6px 14px;font-weight:600}
+.lock{font-weight:600;color:#9a6a7a}
+.sleigh{position:fixed;top:10%;left:0;font-size:3rem;z-index:35;pointer-events:none;white-space:nowrap;animation:sl 2.6s ease-in-out forwards;filter:drop-shadow(0 0 12px #ffe27a)}
+@keyframes sl{0%{transform:translate(-30vw,30px) rotate(-6deg)}50%{transform:translate(45vw,-30px) rotate(3deg)}100%{transform:translate(110vw,10px) rotate(-4deg)}}
+.ing.gift{grid-column:1/-1;background:linear-gradient(135deg,#ffe27a,#ffb3cc,#b9f3d6);animation:shim 1.4s ease-in-out infinite alternate}
+@keyframes shim{to{box-shadow:0 5px 0 rgba(184,86,111,.45),0 0 22px #ffe27a;transform:scale(1.03)}}
+.topper{position:absolute;top:24px;left:calc(50% - 14px);font-size:1.6rem;z-index:3;pointer-events:none}
+</style>
+</head>
+<body>
+<svg class="scene" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16204f"/><stop offset=".55" stop-color="#5b4a92"/><stop offset="1" stop-color="#f2b3c6"/></linearGradient><radialGradient id="mg"><stop offset="0" stop-color="#fff8d6"/><stop offset="1" stop-color="#fff8d600"/></radialGradient><g id="pine"><rect x="-5" y="20" width="10" height="16" fill="#5a3a2a"/><polygon points="0,-70 34,-20 -34,-20" fill="#1f5a4a"/><polygon points="0,-40 44,14 -44,14" fill="#256b57"/><polygon points="0,-70 14,-48 -14,-48" fill="#fff"/><polygon points="0,-40 18,-18 -18,-18" fill="#fff"/></g></defs><rect width="1200" height="800" fill="url(#sk)"/><g fill="#fff"><circle class="star" cx="90" cy="70" r="2"/><circle class="star" cx="240" cy="140" r="1.5"/><circle class="star" cx="400" cy="60" r="2"/><circle class="star" cx="560" cy="130" r="1.5"/><circle class="star" cx="700" cy="50" r="2"/><circle class="star" cx="780" cy="170" r="1.5"/><circle class="star" cx="1100" cy="90" r="2"/><circle class="star" cx="330" cy="230" r="1.5"/><circle class="star" cx="150" cy="260" r="2"/></g><circle cx="950" cy="170" r="130" fill="url(#mg)"/><circle cx="950" cy="170" r="46" fill="#fff6d8"/><polygon points="0,520 150,360 280,470 430,320 600,500 760,380 920,500 1060,400 1200,500 1200,800 0,800" fill="#7f80b8"/><path d="M0 600 Q200 500 420 580 T800 560 T1200 580 V800 H0Z" fill="#dfe4f6"/><use href="#pine" transform="translate(60,590) scale(1.1)"/><use href="#pine" transform="translate(130,610)"/><use href="#pine" transform="translate(1100,590) scale(1.2)"/><use href="#pine" transform="translate(1030,615)"/><use href="#pine" transform="translate(560,600) scale(.8)"/><g transform="translate(880,590)"><polygon points="-50,0 0,-40 50,0" fill="#fff"/><rect x="-40" width="80" height="50" fill="#7a4a30"/><rect x="-12" y="14" width="24" height="22" fill="#ffd36a"/></g><path d="M0 690 Q300 630 600 680 T1200 660 V800 H0Z" fill="#f4f7ff"/><use href="#pine" transform="translate(200,700) scale(1.6)"/><use href="#pine" transform="translate(1000,710) scale(1.8)"/></svg>
+<div class="win"></div>
+<div class="sill" aria-hidden="true"><span class="can">🕯️</span><span>🪴</span><span>🧦</span><span class="can">🕯️</span></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+<header>
+  <h1>Pixie Brew Café</h1>
+  <p>A tiny winter coffee shop run by you. Pixies are waiting for their drinks.</p>
+  <p><small>A holiday game by Sanskriti</small></p>
+</header>
+<div class="bar" role="group" aria-label="Ambience">
+  <button class="chip" id="tFire" aria-pressed="false">🔥 Fireplace</button>
+  <button class="chip" id="tRain" aria-pressed="false">🌨️ Soft wind</button>
+  <button class="chip" id="tMusic" aria-pressed="false">🎶 Music box</button>
+  <button class="chip" id="tSnow" aria-pressed="true">❄️ Snow</button>
+</div>
+<div class="stats"><span>⭐ <b id="stars">0</b></span><span>🪙 <b id="coins">0</b></span><span>🔥 Streak <b id="streak">0</b></span></div>
+<div class="lvl"><div class="lvtop"><span id="lvname"></span><span id="lvcount"></span></div><div class="prog"><i id="prog"></i></div></div>
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<section class="shop" aria-label="Café counter">
+  <div class="awning"></div>
+  <div class="counter">
+    <div class="cust" aria-live="polite">
+      <div class="pix" id="pix">🧚</div>
+      <div class="bubble" id="bubble"></div>
+      <div class="pat"><i id="pat"></i></div>
+    </div>
+    <div class="station">
+      <div class="cupwrap" id="cw"><div class="stream" id="stream"></div><div class="steam"><i></i><i></i><i></i></div><div class="topper" id="topper"></div><div class="cup" id="cup" aria-label="Your cup"></div></div>
+      <div class="ings" id="ings"></div>
+      <div class="acts"><button id="serve">Serve ☕</button><button id="bin">Pour out</button></div>
+      <div class="msg" id="msg" role="status"></div>
+    </div>
+  </div>
+  <div class="bakery" id="bakery"><h2>Little bakery</h2><div class="oven"><div class="ovenwin" id="ow">🔥</div><div class="pat"><i id="bar"></i></div></div><div class="bks" id="bks"></div><div class="plate"><span id="pl">Empty plate</span><button class="cute mini" id="plbin" hidden>Toss</button></div><div class="lock" id="blk">🔒 The little bakery opens at level 3.</div></div>
+<div class="book" id="book">
+    <h2>Recipe book <button class="cute mini" id="peek">Peek · 3 🪙</button></h2>
+    <div class="recipes" id="recipes"></div>
+  </div>
+</section>
+<div class="ov" id="ov" hidden><div class="card"><h2 id="ovt"></h2><p id="ovp"></p><button class="cute" id="ovb"></button></div></div>
+<footer>Made with love by Sanskriti, with a little help from Claude. Use the buttons at the top to change the sound.</footer>
+</main>
+<script>
+const ING={espresso:{n:'Espresso',e:'☕',c:'#4a2a1a'},milk:{n:'Milk',e:'🥛',c:'#f3e3d0'},foam:{n:'Foam',e:'☁️',c:'#fffaf2'},cocoa:{n:'Cocoa',e:'🍫',c:'#7a4630'},caramel:{n:'Caramel',e:'🍯',c:'#d9902f'},mint:{n:'Peppermint',e:'🍬',c:'#ff9fb5'},cinnamon:{n:'Cinnamon',e:'🌰',c:'#b5622e'},cream:{n:'Whipped cream',e:'🍦',c:'#ffffff'}};
+const DRINKS=[
+{n:'Peppermint Mocha',i:['espresso','cocoa','milk','mint','cream']},
+{n:'Gingerbread Latte',i:['espresso','milk','cinnamon','foam']},
+{n:'Cozy Cappuccino',i:['espresso','milk','foam']},
+{n:'Caramel Hot Cocoa',i:['cocoa','milk','caramel','cream']},
+{n:'Snowflake Flat White',i:['espresso','milk','caramel']},
+{n:'Midnight Espresso',i:['espresso','cocoa']}];
+const PIX=['🧚','🧚‍♀️','🧝','🧝‍♀️','🦌','⛄'];
+const $=id=>document.getElementById(id);
+let cup=[],order,stars=0,coins=0,streak=0,timer,pat,worried=false,busy=false,ses=0,lvl=0,done=0;
+const UNL={'Cozy Cappuccino':0,'Midnight Espresso':0,'Gingerbread Latte':1,'Snowflake Flat White':1,'Caramel Hot Cocoa':2,'Peppermint Mocha':3};
+const LV=[{n:'Cozy Corner',need:3,sp:.10,hint:1},{n:'Gingerbread Row',need:4,sp:.12,hint:1},{n:'Candy Cane Lane',need:5,sp:.15},{n:'Peppermint Peak',need:6,sp:.18},{n:'Northern Lights Rush',need:8,sp:.21,secret:1}];
+const ingEl=$('ings');
+const PAS=['#ffd1dc','#d4f1e4','#fff1b8','#e1d4ff','#ffd9b8','#cde9ff','#ffc9d9','#e6f7c8'];
+Object.keys(ING).forEach((k,ix)=>{const b=document.createElement('button');b.className='ing';b.style.setProperty('--c',PAS[ix%8]);b.innerHTML='<span>'+ING[k].e+'</span>'+ING[k].n;b.onclick=()=>add(k);ingEl.appendChild(b)});
+function renderBook(){$('recipes').innerHTML=DRINKS.filter(d=>UNL[d.n]<=lvl).map(d=>'<div class="rec"><b>'+d.n+'</b>'+d.i.map(x=>ING[x].e+' '+ING[x].n).join('<br>')+'</div>').join('')}
+const lockIng=v=>document.querySelectorAll('.ing').forEach(b=>b.disabled=v);
+function burst(x,y,em,n){for(let i=0;i<n;i++){const e=document.createElement('span');e.className='fly';e.textContent=em[i%em.length];e.style.left=x+'px';e.style.top=y+'px';const a=Math.random()*6.28,d=40+Math.random()*90;e.style.setProperty('--dx',Math.cos(a)*d+'px');e.style.setProperty('--dy',Math.sin(a)*d-30+'px');e.style.setProperty('--r',(Math.random()*180-90)+'deg');document.body.appendChild(e);setTimeout(()=>e.remove(),1000)}}
+function floatTxt(t,x,y){const e=document.createElement('span');e.className='fl';e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}
+function react(c,ms){const p=$('pix');p.className='pix '+c;if(ms)setTimeout(()=>{p.className='pix'},ms)}
+function add(k){
+ if(busy)return;
+ if(cup.length>=6){say('The cup is full. Serve it or pour it out.');return}
+ busy=true;const my=ses,ms=k==='espresso'?1800:k==='milk'?1400:1000;
+ const s=$('stream');s.style.setProperty('--sc',ING[k].c);s.classList.add('on');lockIng(true);
+ say(({espresso:'Pulling a shot…',milk:'Steaming the milk…',foam:'Whisking up foam…'})[k]||'Adding '+ING[k].n.toLowerCase()+'…');
+ const tk=setInterval(()=>plink(400+Math.random()*500),200);
+ setTimeout(()=>{clearInterval(tk);if(my!==ses)return;s.classList.remove('on');cup.push(k);const d=document.createElement('div');d.style.background=ING[k].c;$('cup').appendChild(d);$('cw').classList.add('hot');plink(520+cup.length*90);const r=$('cup').getBoundingClientRect();burst(r.left+55,r.top+10,[ING[k].e],4);say('');busy=false;lockIng(false)},ms)}
+function say(t){$('msg').textContent=t}
+function newOrder(){
+  cup=[];busy=false;ses++;lockIng(false);$('stream').classList.remove('on');$('cup').innerHTML='';$('cw').classList.remove('hot');
+  const pool=DRINKS.filter(d=>UNL[d.n]<=lvl);order=Object.assign({},pool[Math.floor(Math.random()*pool.length)]);const bk=avail();order.p=bk.length&&Math.random()<[0,0,.4,.55,.7][lvl]?bk[Math.floor(Math.random()*bk.length)]:null;
+  $('pix').textContent=PIX[Math.floor(Math.random()*PIX.length)];worried=false;giftBonus=0;$('topper').textContent='';react('enter',900);
+  $('bubble').innerHTML='Hi! One <b>'+order.n+'</b>'+(order.p?' and a <b>'+order.p.e+' '+order.p.n+'</b>':'')+', please. Something warm for the snow outside.'+(LV[lvl].hint?'<br><small>'+order.i.map(x=>ING[x].e).join(' ')+'</small>':'');
+  pat=100;clearInterval(timer);
+  const speed=LV[lvl].sp*(order.p?.7:1);
+  timer=setInterval(()=>{pat-=speed;$('pat').style.width=Math.max(pat,0)+'%';$('pat').style.background=pat<30?'#ff7a7a':pat<60?'#f6c453':'#8fd9b6';if(pat<30&&!worried){worried=true;$('pix').classList.add('worried')}if(pat<=0){clearInterval(timer);streak=0;upd();say('Too slow, they floated off. Here comes the next pixie.');react('leave');setTimeout(newOrder,1400)}},100)
+}
+function prog(){$('prog').style.width=Math.min(100,done/LV[lvl].need*100)+'%';$('lvname').textContent='Level '+(lvl+1)+': '+LV[lvl].n;$('lvcount').textContent=Math.min(done,LV[lvl].need)+'/'+LV[lvl].need+' drinks'}
+function showCard(t,p,b,fn){$('ovt').textContent=t;$('ovp').textContent=p;$('ovb').textContent=b;$('ov').hidden=false;burst(innerWidth/2,innerHeight/2,['✨','⭐','❄️','🎄','💖','🎁'],22);chime();$('ovb').onclick=()=>{$('ov').hidden=true;fn()};$('ovb').focus()}
+function apply(){document.body.dataset.lv=lvl;renderBakery();renderBook();prog();$('book').classList.toggle('secret',!!LV[lvl].secret);upd();newOrder()}
+function levelUp(){clearInterval(timer);
+ if(lvl>=LV.length-1){showCard('🎄 You did it!','You are head barista of Pixie Brew Café. '+stars+' drinks served and '+coins+' coins earned.','Play again',()=>{lvl=0;done=0;stars=0;coins=0;streak=0;plate=null;showPlate();apply()});return}
+ const nd=DRINKS.filter(d=>UNL[d.n]===lvl+1).map(d=>d.n).join(', ');
+ lvl++;done=0;
+ showCard('Level '+(lvl+1)+': '+LV[lvl].n,(nd?'New recipe: '+nd+'. ':'')+(BK.filter(x=>x.l===lvl).length?'Bakery open: '+BK.filter(x=>x.l===lvl).map(x=>x.n).join(', ')+'. ':'')+(LV[lvl].secret?'Barista mode: the recipe book is blurred now. A peek costs 3 coins.':'Customers are getting a little less patient.'),'Start level',apply)}
+function upd(){$('stars').textContent=stars;$('coins').textContent=coins;$('streak').textContent=streak}
+$('serve').onclick=()=>{
+  if(busy)return;if(!cup.length){say('Add something to the cup first.');return}
+  const a=[...cup].sort().join(),b=[...order.i].sort().join();
+  const wantOk=!order.p||(plate&&plate.e===order.p.e);if(a===b&&wantOk){clearInterval(timer);if(order.p){plate=null;showPlate()}const tip=Math.round(pat/10)+(order.p?4:0)+giftBonus;streak++;stars++;coins+=5+tip+streak;upd();say('Perfect! +'+(5+tip+streak)+' coins'+(pat>60?' and a happy tip.':'.'));$('bubble').innerHTML='Delicious, thank you! ✨';chime();react('jump',900);const r=$('pix').getBoundingClientRect();burst(r.left+r.width/2,r.top+20,['✨','⭐','❄️','🎄','💖'],14);floatTxt('+'+(5+tip+streak)+' 🪙',r.left+r.width/2,r.top);done++;prog();setTimeout(done>=LV[lvl].need?levelUp:(!gift&&(stars===2||Math.random()<.3)?santa:newOrder),1700)}
+  else{if(a!==b)streak=0;upd();say(a===b?'The drink is perfect, but they also want a '+order.p.n.toLowerCase()+'. Bake one in the little bakery.':'Not quite. Check the recipe book below and pour it out to try again.');buzz();react('shake',500);$('cup').classList.add('wob');setTimeout(()=>$('cup').classList.remove('wob'),500)}
+};
+$('bin').onclick=()=>{if(busy)return;cup=[];$('cup').innerHTML='';$('cw').classList.remove('hot');$('topper').textContent='';say('Fresh cup, fresh start.')};
+/* snow */
+const cv=$('snow'),cx=cv.getContext('2d');let flakes=[],snowOn=true,wind=0;
+function rs(){cv.width=innerWidth;cv.height=innerHeight}rs();addEventListener('resize',rs);
+for(let i=0;i<90;i++)flakes.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*3,s:.4+Math.random()*1.1,d:Math.random()*6});
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function snow(){cx.clearRect(0,0,cv.width,cv.height);if(snowOn){cx.fillStyle='rgba(255,255,255,.85)';flakes.forEach(f=>{f.y+=f.s;f.d+=.02;f.x+=Math.sin(f.d)*.5+wind*f.s;if(f.x>cv.width+5)f.x=-5;if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()})}
+  if(!still)requestAnimationFrame(snow)}snow();
+$('tSnow').onclick=e=>{snowOn=!snowOn;e.target.setAttribute('aria-pressed',snowOn);if(still)snow()};
+/* sound, all generated in the browser */
+let ac,master,nodes={};
+function ctx(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.8;master.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac}
+function noise(){const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=l*3.5}const s=ac.createBufferSource();s.buffer=b;s.loop=true;return s}
+function plink(f){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.4);o.connect(g);g.connect(master);o.start();o.stop(ac.currentTime+.45)}
+function chime(){[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>plink(f),i*110))}
+function buzz(){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=160;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.3);o.connect(g);g.connect(master);o.start();o.stop(ac.currentTime+.32)}
+function toggle(id,on,start,stop){const b=$(id);b.setAttribute('aria-pressed',on);on?start():stop()}
+$('tFire').onclick=()=>{ctx();const on=$('tFire').getAttribute('aria-pressed')!=='true';document.body.classList.toggle('fire',on);toggle('tFire',on,()=>{const n=noise(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.value=500;g.gain.value=.5;n.connect(f);f.connect(g);g.connect(master);n.start();nodes.fire={n,g,t:setInterval(()=>{const o=ac.createBufferSource(),b=ac.createBuffer(1,900,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<900;i++)d[i]=(Math.random()*2-1)*(1-i/900);o.buffer=b;const q=ac.createGain();q.gain.value=.15+Math.random()*.25;o.connect(q);q.connect(master);o.start()},350+Math.random()*500)}},()=>{clearInterval(nodes.fire.t);nodes.fire.n.stop()})};
+$('tRain').onclick=()=>{ctx();const on=$('tRain').getAttribute('aria-pressed')!=='true';wind=on?3:0;toggle('tRain',on,()=>{const n=noise(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.value=900;f.Q.value=.4;g.gain.value=.35;n.connect(f);f.connect(g);g.connect(master);n.start();nodes.wind=n},()=>nodes.wind.stop())};
+const TUNE=[659,659,659,0,659,659,659,0,659,784,523,587,659,0,0,0,698,698,698,698,698,659,659,659,659,587,587,659,587,0,784,0];
+$('tMusic').onclick=()=>{ctx();const on=$('tMusic').getAttribute('aria-pressed')!=='true';let i=0;toggle('tMusic',on,()=>{nodes.mus=setInterval(()=>{const f=TUNE[i++%TUNE.length];if(f)plink(f*1.5)},330)},()=>clearInterval(nodes.mus))};
+const px=$('pix');px.setAttribute('role','button');px.tabIndex=0;px.setAttribute('aria-label','Tickle the pixie');
+const giggle=()=>{react('jump',900);const r=px.getBoundingClientRect();burst(r.left+r.width/2,r.top+30,['✨','💫','❄️'],8);plink(1046);setTimeout(()=>plink(1318),90)};
+px.onclick=giggle;px.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();giggle()}};
+addEventListener('pointerdown',e=>{if(!e.target.closest('button,.shop'))burst(e.clientX,e.clientY,['✨','❄️'],6)});
+const BK=[{e:'🍪',n:'Gingerbread cookie',l:2,t:2500},{e:'🥐',n:'Butter croissant',l:2,t:3000},{e:'🧁',n:'Frosted cupcake',l:3,t:3500},{e:'🎂',n:'Yule cake slice',l:4,t:4000}];
+let plate=null,baking=false;
+const avail=()=>BK.filter(x=>x.l<=lvl);
+function renderBakery(){const a=avail();$('blk').hidden=a.length>0;$('bakery').classList.toggle('open',a.length>0);$('bks').innerHTML='';a.forEach((x,ix)=>{const b=document.createElement('button');b.className='ing bk';b.style.setProperty('--c',PAS[(ix+3)%8]);b.innerHTML='<span>'+x.e+'</span>'+x.n;b.onclick=()=>bake(x);b.disabled=baking;$('bks').appendChild(b)})}
+function showPlate(){$('pl').textContent=plate?plate.e+' '+plate.n:'Empty plate';$('plbin').hidden=!plate}
+function bake(x){if(baking){say('The oven is busy.');return}if(plate){say('The plate is full. Serve it or toss it first.');return}
+ baking=true;renderBakery();$('ow').className='ovenwin baking';$('ow').textContent='🔥';const bar=$('bar');bar.style.transition='none';bar.style.width='0';bar.offsetWidth;bar.style.transition='width '+x.t+'ms linear';bar.style.width='100%';say('Baking '+x.n.toLowerCase()+'…');
+ const tk=setInterval(()=>plink(300+Math.random()*100),400);
+ setTimeout(()=>{clearInterval(tk);baking=false;plate=x;$('ow').className='ovenwin';$('ow').textContent=x.e;bar.style.transition='none';bar.style.width='0';showPlate();renderBakery();plink(1568);setTimeout(()=>plink(2093),120);const r=$('ow').getBoundingClientRect();burst(r.left+30,r.top+10,['✨',x.e],6);say(x.n+' is ready!')},x.t)}
+$('plbin').onclick=()=>{plate=null;showPlate();say('Tossed it.')};
+const GIFTS=[{n:'Stardust sprinkle',e:'✨',fx:'coins',d:'adds 8 bonus coins when you serve the drink',msg:'Stardust on top: 8 bonus coins when you serve!'},{n:'Snow-globe sugar',e:'🔮',fx:'time',d:'gives your customer lots more patience',msg:'The customer looks calmer already. More time!'},{n:'Candy cane swirl',e:'🍭',fx:'streak',d:'boosts your streak by 2',msg:'Streak boosted by 2!'}];
+const GREET=['Merry Christmas, little barista! Your café smells wonderful from up in the sky.','I flew over your twinkly lights and had to stop. The reindeer are begging for a sip.','What a cozy little shop! Keep up the good work. Here is something special from the North Pole.'];
+let gift=null,giftBonus=0;
+function renderGift(){let b=$('giftBtn');if(!gift){if(b)b.remove();return}if(!b){b=document.createElement('button');b.id='giftBtn';b.className='ing gift';b.onclick=useGift;ingEl.appendChild(b)}b.innerHTML='<span>🎁</span>Santa\'s gift: '+gift.e+' '+gift.n}
+function useGift(){if(busy||!gift)return;const g=gift;gift=null;renderGift();if(g.fx==='time')pat=Math.min(100,pat+40);else if(g.fx==='streak'){streak+=2;upd()}else giftBonus=8;$('topper').textContent=g.e;const r=$('cup').getBoundingClientRect();burst(r.left+55,r.top+10,[g.e,'✨'],8);plink(1760);setTimeout(()=>plink(2349),100);say(g.msg)}
+function santa(){clearInterval(timer);const s=document.createElement('div');s.className='sleigh';s.textContent='🦌🦌🛷🎅';s.setAttribute('aria-hidden','true');document.body.appendChild(s);
+ const tr=setInterval(()=>{const r=s.getBoundingClientRect();burst(r.left+20,r.top+30,['✨','❄️'],2)},160);
+ [1318,1568,1318,1568,1318,1760].forEach((f,i)=>setTimeout(()=>plink(f),i*220));
+ setTimeout(()=>{clearInterval(tr);s.remove();const g=GIFTS[Math.floor(Math.random()*GIFTS.length)];
+  showCard('Ho ho ho! 🎅',GREET[Math.floor(Math.random()*GREET.length)]+' Your surprise: '+g.e+' '+g.n+', which '+g.d+'. Use the gift button under the ingredients.','Thank you, Santa!',()=>{gift=g;renderGift();newOrder()})},2600)}
+$('peek').onclick=()=>{if(coins<3){say('You need 3 coins to peek.');return}coins-=3;upd();$('book').classList.add('peek');setTimeout(()=>$('book').classList.remove('peek'),4000)};
+renderBakery();showPlate();renderBook();prog();document.body.dataset.lv=0;upd();
+showCard('Pixie Brew Café','Pixie customers are waiting for festive drinks. Tap ingredients to fill the cup, match the recipe, then serve. Level up to unlock new recipes, a little bakery and a visit from Santa.','Play',()=>{$('tFire').click();newOrder()});
+</script>
+</body>
+</html>
